@@ -21,6 +21,9 @@
   var AGENTS = [
     { counties: ['harju'], ini: 'AN', photo: 'assets/partnerid/aleks-neering.webp', name: 'Aleks Neering', firm: 'Uusmaa Living',
       area: ['Tallinn ja kuni 50 minutit Tallinnast', 'Tallinn and up to 50 minutes from Tallinn'] },
+    { counties: ['tartu'], ini: 'CL', photo: 'assets/partnerid/christina-luhamets.webp', name: 'Christina Luhamets', firm: 'Uus Maa Eleven',
+      area: ['Tartu ja Tartumaa', 'Tartu and Tartu County'],
+      cred: ['Kutseline maakler, KV.EE tippmaakler 2021–2025', 'Certified agent, KV.EE top agent 2021–2025'] },
     { counties: ['parnu', 'viljandi', 'tartu'], ini: 'KK', photo: 'assets/partnerid/kaido-kaljuste.webp', name: 'Kaido Kaljuste', firm: 'RUUM24',
       area: ['Pärnu, Viljandi ja Tartu', 'Pärnu, Viljandi and Tartu'],
       cred: ['Kutseline maakler (tase 6), EKMK aasta maakler 2020', 'Certified agent (level 6), EKMK agent of the year 2020'] }
