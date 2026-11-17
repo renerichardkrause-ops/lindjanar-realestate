@@ -70,16 +70,49 @@
       '<p class="rm-empty-p">' + T('Küsi – ütleme ausalt, kes selles piirkonnas päriselt müüb.', 'Ask us – we will tell you honestly who actually sells in this area.') + '</p>' +
       '<a href="#contact" class="btn-primary" data-stepper-path="maakler" data-stepper-from="agent-map">' + T('Räägi Richardiga – 15 min, tasuta', 'Talk to Richard – 15 min, free') + '</a></article>';
   }
+  // Several agents in one county: compact rows, county tag and discount
+  // line shown once, so the column stays about the height of one card.
+  function compact(list, k) {
+    return '<article class="rm-card rm-card--multi"><span class="rm-tag">' + NAMES[k] + '</span>' +
+      list.map(function (a) {
+        return '<div class="rm-row">' + (a.photo ? '<img class="rm-ava" src="' + a.photo + '" alt="' + a.name + ', ' + a.firm + '" width="240" height="240" loading="lazy" />' : '<div class="rm-ava" aria-hidden="true">' + a.ini + '</div>') +
+          '<div><p class="rm-name">' + a.name + '</p><p class="rm-firm">' + a.firm + ' · ' + T(a.area[0], a.area[1]) + '</p>' +
+          (a.cred ? '<p class="rm-cred-line">' + T(a.cred[0], a.cred[1]) + '</p>' : '') + '</div></div>';
+      }).join('') +
+      '<p class="rm-perk">' + T('LINDJANAR klientidele on ka sooduskood – ', 'LINDJANAR clients get a discount code too – ') +
+      '<a href="mailto:hello@lindjanar.ee">' + T('kirjuta', 'email') + '</a>/<a href="tel:+37253053253">' + T('helista', 'call') + '</a> ' +
+      T('Richardile.', 'Richard.') + '</p></article>';
+  }
+  function html(k) {
+    var list = agentsFor(k);
+    return !list.length ? empty(k) : list.length === 1 ? card(list[0]) : compact(list, k);
+  }
   function show(k) {
     current = k;
     svg.querySelectorAll('path').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-k') === k); });
-    var list = agentsFor(k);
-    cardsEl.innerHTML = list.length ? list.map(card).join('') : empty(k);
-    if (window.posthog && window.posthog.capture) window.posthog.capture('agent_map_county', { county: k, has_agent: !!list.length });
+    cardsEl.innerHTML = html(k);
+    if (window.posthog && window.posthog.capture) window.posthog.capture('agent_map_county', { county: k, has_agent: !!agentsFor(k).length });
+  }
+  // Reserve the tallest county's height so switching counties never
+  // changes the page height (that made the map jump under the mouse).
+  function reserve() {
+    var probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0;width:' + cardsEl.clientWidth + 'px';
+    probe.className = 'rm-cards';
+    document.body.appendChild(probe);
+    var max = 0;
+    Object.keys(PATHS).forEach(function (k) { probe.innerHTML = html(k); max = Math.max(max, probe.scrollHeight); });
+    document.body.removeChild(probe);
+    cardsEl.style.minHeight = max + 'px';
   }
   svg.addEventListener('mouseover', function (e) { var p = e.target.closest('path'); if (p && window.matchMedia('(hover: hover)').matches) show(p.getAttribute('data-k')); });
   svg.addEventListener('click', function (e) { var p = e.target.closest('path'); if (p) show(p.getAttribute('data-k')); });
   svg.addEventListener('keydown', function (e) { var p = e.target.closest('path'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(p.getAttribute('data-k')); } });
   document.querySelectorAll('.lang-toggle').forEach(function (b) { b.addEventListener('click', function () { setTimeout(function () { show(current); }, 0); }); });
   show(current);
+  reserve();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { cardsEl.style.minHeight = ''; reserve(); });
+  window.addEventListener('load', function () { cardsEl.style.minHeight = ''; reserve(); });
+  window.addEventListener('resize', function () { cardsEl.style.minHeight = ''; reserve(); });
+  document.querySelectorAll('.lang-toggle').forEach(function (b) { b.addEventListener('click', function () { setTimeout(reserve, 0); }); });
 })();
